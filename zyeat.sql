@@ -26,7 +26,7 @@ DELIMITER $$
 -- Procedures
 --
 DROP PROCEDURE IF EXISTS `sp_cart_to_order`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_cart_to_order` (IN `p_cart_id` BIGINT, IN `p_user_id` BIGINT, IN `p_created_by` BIGINT)   BEGIN
+CREATE  PROCEDURE `sp_cart_to_order` (IN `p_cart_id` BIGINT, IN `p_user_id` BIGINT, IN `p_created_by` BIGINT)   BEGIN
 
     DECLARE v_total DECIMAL(10,2);
 
@@ -62,7 +62,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_cart_to_order` (IN `p_cart_id` B
 END$$
 
 DROP PROCEDURE IF EXISTS `sp_complete_subscription`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_complete_subscription` (IN `p_subscription_id` BIGINT)   BEGIN
+CREATE  PROCEDURE `sp_complete_subscription` (IN `p_subscription_id` BIGINT)   BEGIN
 
 UPDATE subscriptions
 SET
@@ -74,7 +74,7 @@ WHERE subscription_id=p_subscription_id;
 END$$
 
 DROP PROCEDURE IF EXISTS `sp_consume_meal`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consume_meal` (IN `p_mapping` BIGINT)   BEGIN
+CREATE  PROCEDURE `sp_consume_meal` (IN `p_mapping` BIGINT)   BEGIN
 
 UPDATE subscription_product_mapping
 SET status='CONSUMED'
@@ -91,7 +91,7 @@ WHERE sp.mapping_id=p_mapping;
 END$$
 
 DROP PROCEDURE IF EXISTS `sp_expire_old_subscriptions`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_expire_old_subscriptions` ()   BEGIN
+CREATE  PROCEDURE `sp_expire_old_subscriptions` ()   BEGIN
 
 UPDATE subscriptions
 SET status='EXPIRED'
@@ -101,7 +101,7 @@ AND status='ACTIVE';
 END$$
 
 DROP PROCEDURE IF EXISTS `sp_extend_subscription_for_missed_day`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_extend_subscription_for_missed_day` (IN `p_subscription_id` BIGINT)   BEGIN
+CREATE  PROCEDURE `sp_extend_subscription_for_missed_day` (IN `p_subscription_id` BIGINT)   BEGIN
 
     UPDATE subscriptions
     SET
@@ -112,7 +112,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_extend_subscription_for_missed_d
 END$$
 
 DROP PROCEDURE IF EXISTS `sp_generate_subscription_schedule`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_generate_subscription_schedule` (IN `p_subscription_id` BIGINT, IN `p_product_pre` BIGINT, IN `p_product_post` BIGINT, IN `p_start_date` DATE, IN `p_total_days` INT, IN `p_created_by` BIGINT)   BEGIN
+CREATE  PROCEDURE `sp_generate_subscription_schedule` (IN `p_subscription_id` BIGINT, IN `p_product_pre` BIGINT, IN `p_product_post` BIGINT, IN `p_start_date` DATE, IN `p_total_days` INT, IN `p_created_by` BIGINT)   BEGIN
     DECLARE v_day INT DEFAULT 0;
 
     WHILE v_day < p_total_days DO
@@ -170,7 +170,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_generate_subscription_schedule` 
 END$$
 
 DROP PROCEDURE IF EXISTS `sp_miss_meal`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_miss_meal` (IN `p_mapping` BIGINT)   BEGIN
+CREATE  PROCEDURE `sp_miss_meal` (IN `p_mapping` BIGINT)   BEGIN
 
 UPDATE subscription_product_mapping
 SET status='MISSED'
@@ -187,7 +187,7 @@ WHERE sp.mapping_id=p_mapping;
 END$$
 
 DROP PROCEDURE IF EXISTS `sp_order_to_subscription`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_order_to_subscription` (IN `p_order_id` BIGINT, IN `p_user_id` BIGINT, IN `p_plan_id` BIGINT, IN `p_total_days` INT, IN `p_created_by` BIGINT)   BEGIN
+CREATE  PROCEDURE `sp_order_to_subscription` (IN `p_order_id` BIGINT, IN `p_user_id` BIGINT, IN `p_plan_id` BIGINT, IN `p_total_days` INT, IN `p_created_by` BIGINT)   BEGIN
 
     INSERT INTO subscriptions
     (
@@ -217,7 +217,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_order_to_subscription` (IN `p_or
 END$$
 
 DROP PROCEDURE IF EXISTS `sp_regenerate_missed_day`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_regenerate_missed_day` (IN `p_subscription_id` BIGINT)   BEGIN
+CREATE  PROCEDURE `sp_regenerate_missed_day` (IN `p_subscription_id` BIGINT)   BEGIN
 
     INSERT INTO subscription_product_mapping
     (
@@ -246,7 +246,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_regenerate_missed_day` (IN `p_su
 END$$
 
 DROP PROCEDURE IF EXISTS `sp_skip_meal`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_skip_meal` (IN `p_mapping` BIGINT)   BEGIN
+CREATE  PROCEDURE `sp_skip_meal` (IN `p_mapping` BIGINT)   BEGIN
 
 UPDATE subscription_product_mapping
 SET status='SKIPPED'
@@ -258,12 +258,12 @@ END$$
 -- Functions
 --
 DROP FUNCTION IF EXISTS `fn_generate_order_no`$$
-CREATE DEFINER=`root`@`localhost` FUNCTION `fn_generate_order_no` () RETURNS VARCHAR(50) CHARSET utf8mb4 DETERMINISTIC BEGIN
+CREATE  FUNCTION `fn_generate_order_no` () RETURNS VARCHAR(50) CHARSET utf8mb4 DETERMINISTIC BEGIN
     RETURN CONCAT('ORD', DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'));
 END$$
 
 DROP FUNCTION IF EXISTS `fn_generate_subscription_no`$$
-CREATE DEFINER=`root`@`localhost` FUNCTION `fn_generate_subscription_no` () RETURNS VARCHAR(50) CHARSET utf8mb4 DETERMINISTIC BEGIN
+CREATE  FUNCTION `fn_generate_subscription_no` () RETURNS VARCHAR(50) CHARSET utf8mb4 DETERMINISTIC BEGIN
     RETURN CONCAT('SUB', DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'));
 END$$
 
@@ -3536,7 +3536,7 @@ CREATE TABLE IF NOT EXISTS `vw_user_today_meals` (
 DROP TABLE IF EXISTS `vw_active_subscriptions`;
 
 DROP VIEW IF EXISTS `vw_active_subscriptions`;
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_active_subscriptions`  AS SELECT `subscriptions`.`subscription_id` AS `subscription_id`, `subscriptions`.`subscription_no` AS `subscription_no`, `subscriptions`.`user_id` AS `user_id`, `subscriptions`.`plan_id` AS `plan_id`, `subscriptions`.`start_date` AS `start_date`, `subscriptions`.`end_date` AS `end_date`, `subscriptions`.`remaining_days` AS `remaining_days` FROM `subscriptions` WHERE (`subscriptions`.`status` = 'ACTIVE') ;
+CREATE ALGORITHM=UNDEFINED  SQL SECURITY DEFINER VIEW `vw_active_subscriptions`  AS SELECT `subscriptions`.`subscription_id` AS `subscription_id`, `subscriptions`.`subscription_no` AS `subscription_no`, `subscriptions`.`user_id` AS `user_id`, `subscriptions`.`plan_id` AS `plan_id`, `subscriptions`.`start_date` AS `start_date`, `subscriptions`.`end_date` AS `end_date`, `subscriptions`.`remaining_days` AS `remaining_days` FROM `subscriptions` WHERE (`subscriptions`.`status` = 'ACTIVE') ;
 
 -- --------------------------------------------------------
 
@@ -3546,7 +3546,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 DROP TABLE IF EXISTS `vw_daily_sales`;
 
 DROP VIEW IF EXISTS `vw_daily_sales`;
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_daily_sales`  AS SELECT cast(`orders`.`created_at` as date) AS `sales_date`, count(`orders`.`order_id`) AS `total_orders`, sum(`orders`.`grand_total`) AS `total_revenue` FROM `orders` WHERE (`orders`.`status` in ('CONFIRMED','COMPLETED')) GROUP BY cast(`orders`.`created_at` as date) ;
+CREATE ALGORITHM=UNDEFINED  SQL SECURITY DEFINER VIEW `vw_daily_sales`  AS SELECT cast(`orders`.`created_at` as date) AS `sales_date`, count(`orders`.`order_id`) AS `total_orders`, sum(`orders`.`grand_total`) AS `total_revenue` FROM `orders` WHERE (`orders`.`status` in ('CONFIRMED','COMPLETED')) GROUP BY cast(`orders`.`created_at` as date) ;
 
 -- --------------------------------------------------------
 
@@ -3556,7 +3556,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 DROP TABLE IF EXISTS `vw_product_delivery`;
 
 DROP VIEW IF EXISTS `vw_product_delivery`;
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_product_delivery`  AS SELECT `sp`.`delivery_date` AS `delivery_date`, `sp`.`period` AS `period`, `sp`.`product_id` AS `product_id`, count(0) AS `total_deliveries` FROM `subscription_product_mapping` AS `sp` GROUP BY `sp`.`delivery_date`, `sp`.`period`, `sp`.`product_id` ;
+CREATE ALGORITHM=UNDEFINED  SQL SECURITY DEFINER VIEW `vw_product_delivery`  AS SELECT `sp`.`delivery_date` AS `delivery_date`, `sp`.`period` AS `period`, `sp`.`product_id` AS `product_id`, count(0) AS `total_deliveries` FROM `subscription_product_mapping` AS `sp` GROUP BY `sp`.`delivery_date`, `sp`.`period`, `sp`.`product_id` ;
 
 -- --------------------------------------------------------
 
@@ -3566,7 +3566,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 DROP TABLE IF EXISTS `vw_subscription_progress`;
 
 DROP VIEW IF EXISTS `vw_subscription_progress`;
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_subscription_progress`  AS SELECT `subscriptions`.`subscription_id` AS `subscription_id`, `subscriptions`.`subscription_no` AS `subscription_no`, `subscriptions`.`user_id` AS `user_id`, `subscriptions`.`total_days` AS `total_days`, `subscriptions`.`completed_days` AS `completed_days`, `subscriptions`.`remaining_days` AS `remaining_days`, `subscriptions`.`status` AS `status`, `subscriptions`.`start_date` AS `start_date`, `subscriptions`.`end_date` AS `end_date` FROM `subscriptions` ;
+CREATE ALGORITHM=UNDEFINED  SQL SECURITY DEFINER VIEW `vw_subscription_progress`  AS SELECT `subscriptions`.`subscription_id` AS `subscription_id`, `subscriptions`.`subscription_no` AS `subscription_no`, `subscriptions`.`user_id` AS `user_id`, `subscriptions`.`total_days` AS `total_days`, `subscriptions`.`completed_days` AS `completed_days`, `subscriptions`.`remaining_days` AS `remaining_days`, `subscriptions`.`status` AS `status`, `subscriptions`.`start_date` AS `start_date`, `subscriptions`.`end_date` AS `end_date` FROM `subscriptions` ;
 
 -- --------------------------------------------------------
 
@@ -3576,7 +3576,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 DROP TABLE IF EXISTS `vw_today_meals`;
 
 DROP VIEW IF EXISTS `vw_today_meals`;
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_today_meals`  AS SELECT `s`.`subscription_no` AS `subscription_no`, `s`.`user_id` AS `user_id`, `sp`.`delivery_date` AS `delivery_date`, `sp`.`period` AS `period`, `sp`.`product_id` AS `product_id`, `sp`.`status` AS `status` FROM (`subscriptions` `s` join `subscription_product_mapping` `sp` on((`s`.`subscription_id` = `sp`.`subscription_id`))) WHERE (`sp`.`delivery_date` = curdate()) ;
+CREATE ALGORITHM=UNDEFINED  SQL SECURITY DEFINER VIEW `vw_today_meals`  AS SELECT `s`.`subscription_no` AS `subscription_no`, `s`.`user_id` AS `user_id`, `sp`.`delivery_date` AS `delivery_date`, `sp`.`period` AS `period`, `sp`.`product_id` AS `product_id`, `sp`.`status` AS `status` FROM (`subscriptions` `s` join `subscription_product_mapping` `sp` on((`s`.`subscription_id` = `sp`.`subscription_id`))) WHERE (`sp`.`delivery_date` = curdate()) ;
 
 -- --------------------------------------------------------
 
@@ -3586,7 +3586,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 DROP TABLE IF EXISTS `vw_user_subscriptions`;
 
 DROP VIEW IF EXISTS `vw_user_subscriptions`;
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_user_subscriptions`  AS SELECT `s`.`subscription_id` AS `subscription_id`, `s`.`subscription_no` AS `subscription_no`, `s`.`user_id` AS `user_id`, `p`.`plan_name` AS `plan_name`, `s`.`start_date` AS `start_date`, `s`.`end_date` AS `end_date`, `s`.`completed_days` AS `completed_days`, `s`.`remaining_days` AS `remaining_days`, `s`.`status` AS `status` FROM (`subscriptions` `s` join `plans` `p` on((`p`.`plan_id` = `s`.`plan_id`))) ;
+CREATE ALGORITHM=UNDEFINED  SQL SECURITY DEFINER VIEW `vw_user_subscriptions`  AS SELECT `s`.`subscription_id` AS `subscription_id`, `s`.`subscription_no` AS `subscription_no`, `s`.`user_id` AS `user_id`, `p`.`plan_name` AS `plan_name`, `s`.`start_date` AS `start_date`, `s`.`end_date` AS `end_date`, `s`.`completed_days` AS `completed_days`, `s`.`remaining_days` AS `remaining_days`, `s`.`status` AS `status` FROM (`subscriptions` `s` join `plans` `p` on((`p`.`plan_id` = `s`.`plan_id`))) ;
 
 -- --------------------------------------------------------
 
@@ -3596,7 +3596,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 DROP TABLE IF EXISTS `vw_user_today_meals`;
 
 DROP VIEW IF EXISTS `vw_user_today_meals`;
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_user_today_meals`  AS SELECT `sp`.`subscription_id` AS `subscription_id`, `s`.`user_id` AS `user_id`, `sp`.`delivery_date` AS `delivery_date`, `sp`.`period` AS `period`, `sp`.`product_id` AS `product_id`, `sp`.`status` AS `status` FROM (`subscription_product_mapping` `sp` join `subscriptions` `s` on((`s`.`subscription_id` = `sp`.`subscription_id`))) WHERE (`sp`.`delivery_date` = curdate()) ;
+CREATE ALGORITHM=UNDEFINED  SQL SECURITY DEFINER VIEW `vw_user_today_meals`  AS SELECT `sp`.`subscription_id` AS `subscription_id`, `s`.`user_id` AS `user_id`, `sp`.`delivery_date` AS `delivery_date`, `sp`.`period` AS `period`, `sp`.`product_id` AS `product_id`, `sp`.`status` AS `status` FROM (`subscription_product_mapping` `sp` join `subscriptions` `s` on((`s`.`subscription_id` = `sp`.`subscription_id`))) WHERE (`sp`.`delivery_date` = curdate()) ;
 
 --
 -- Constraints for dumped tables
@@ -3650,7 +3650,7 @@ DELIMITER $$
 -- Events
 --
 DROP EVENT IF EXISTS `ev_subscription_cleanup`$$
-CREATE DEFINER=`root`@`localhost` EVENT `ev_subscription_cleanup` ON SCHEDULE EVERY 1 DAY STARTS '2026-06-26 12:16:30' ON COMPLETION NOT PRESERVE ENABLE DO BEGIN
+CREATE  EVENT `ev_subscription_cleanup` ON SCHEDULE EVERY 1 DAY STARTS '2026-06-26 12:16:30' ON COMPLETION NOT PRESERVE ENABLE DO BEGIN
 
 UPDATE subscriptions
 SET status='EXPIRED'
@@ -3660,7 +3660,7 @@ AND status='ACTIVE';
 END$$
 
 DROP EVENT IF EXISTS `ev_daily_subscription_expiry`$$
-CREATE DEFINER=`root`@`localhost` EVENT `ev_daily_subscription_expiry` ON SCHEDULE EVERY 1 DAY STARTS '2026-06-26 12:28:46' ON COMPLETION NOT PRESERVE ENABLE DO BEGIN
+CREATE  EVENT `ev_daily_subscription_expiry` ON SCHEDULE EVERY 1 DAY STARTS '2026-06-26 12:28:46' ON COMPLETION NOT PRESERVE ENABLE DO BEGIN
     CALL sp_expire_old_subscriptions();
 END$$
 

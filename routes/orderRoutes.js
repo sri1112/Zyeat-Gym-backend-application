@@ -13,4 +13,7 @@ router.get('/', auth, orderController.getOrders)
 // Order Details
 router.get('/:id', auth, orderController.getOrderDetails)
 
+// Re-order same plan and products
+router.post('/:id/reorder', auth, orderController.reorderOrder)
+
 module.exports = router

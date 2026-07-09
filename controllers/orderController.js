@@ -68,7 +68,6 @@ exports.getOrders = async (req, res) => {
 exports.getOrderDetails = async (req, res) => {
   try {
     const userId = req.user.user_id
-
     const orderId = req.params.id
 
     const order = await OrderModel.getOrderDetails(orderId, userId)
@@ -80,16 +79,40 @@ exports.getOrderDetails = async (req, res) => {
       })
     }
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       data: order
     })
   } catch (err) {
-    console.error(err)
+    console.error('GET ORDER DETAILS ERROR:', err)
 
     return res.status(500).json({
       success: false,
       message: 'Unable to fetch order details'
+    })
+  }
+}
+// Re-order same plan and products
+exports.reorderOrder = async (req, res) => {
+  try {
+    const userId = req.user.user_id
+    const orderId = req.params.id
+
+    const result = await OrderModel.reorderOrder(orderId, userId)
+
+    return res.status(201).json({
+      success: true,
+      message: 'Plan added to cart successfully',
+      data: result
+    })
+  } catch (error) {
+    console.error('REORDER ERROR:', error)
+
+    const statusCode = error.statusCode || 500
+
+    return res.status(statusCode).json({
+      success: false,
+      message: error.message || 'Unable to reorder plan'
     })
   }
 }

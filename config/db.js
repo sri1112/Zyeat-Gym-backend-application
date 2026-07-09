@@ -1,26 +1,37 @@
-const mysql = require('mysql2/promise');
+const mysql = require('mysql2/promise')
 
-// Create a MySQL connection pool
 const db = mysql.createPool({
-  host: 'localhost',
-  user: 'root',
-  password: '',
-  database: 'zyeat',
-});
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  port: Number(process.env.DB_PORT || 3306),
 
-// Check connection and log any errors (This should be an async function
-async function checkConnection() {
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
+})
+
+async function checkConnection () {
   try {
-    const connection = await db.getConnection();
-    console.log("Connected to MySQL database using connection pool");
-    connection.release(); // Release the connection back to the pool
+    const connection = await db.getConnection()
+
+    console.log('Connected to MySQL database successfully')
+    console.log('Database:', process.env.DB_NAME)
+
+    connection.release()
   } catch (err) {
-    console.error("Error connecting to database:", err);
+    console.error('Database connection failed:', {
+      message: err.message,
+      code: err.code,
+      host: process.env.DB_HOST,
+      user: process.env.DB_USER,
+      database: process.env.DB_NAME,
+      passwordLoaded: Boolean(process.env.DB_PASSWORD)
+    })
   }
 }
 
-// Call the checkConnection function to ensure connection is successful
-checkConnection();
+checkConnection()
 
-// Export the pool for use in other files
-module.exports = db;
+module.exports = db
